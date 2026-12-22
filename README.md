@@ -8,13 +8,19 @@ A second copy of an invoice can inflate an expense summary. I built a workflow t
 
 UiPath Studio retrieves invoice documents from Google Drive. UiPath Document Understanding extracts the invoice fields. The workflow compares the invoice number with the Google Sheets summary and skips an existing number.
 
+## Inside UiPath
+
+In a six-PDF test, four invoices qualified for reporting, one fell after the date cutoff and one needed manual review because confidence was low. The separate Python example below covers duplicate detection.
+
+![UiPath appends eligible invoices and logs cutoff and confidence exceptions](https://github.com/user-attachments/assets/430ae843-4c7f-431d-bfca-0bf1b3de47d5)
+
 ## Original test result
 
 The summary already contained `TEST-2026-002`. When I processed that invoice again, the workflow skipped it. I checked the summary in Google Sheets. This test demonstrated duplicate handling for that invoice. I haven’t measured production savings.
 
 ## Try a small example
 
-Save the example below as `demo.py` and run `python demo.py` with Python 3. The standalone example starts with one invoice and tries a duplicate, a new invoice and a missing identifier. It uses synthetic records in memory. It illustrates the duplicate check without requiring UiPath, Google access or invoice files.
+Download [demo.py](demo.py) and run `python demo.py` from its folder with Python 3. The standalone example starts with one invoice and tries a duplicate, a new invoice and a missing identifier. It uses synthetic records in memory. It illustrates the duplicate check without requiring UiPath, Google access or invoice files.
 
 | Incoming ID | Expected demo action |
 | --- | --- |
@@ -26,31 +32,3 @@ Save the example below as `demo.py` and run `python demo.py` with Python 3. The 
 
 Two vendors can use the same invoice number. Before deploying across vendors, I would test a combined vendor and invoice identifier and send uncertain matches to a reviewer.
 
-## Standalone Python example
-
-```python
-"""Demonstrate a single-vendor invoice check using synthetic identifiers."""
-
-
-def record(invoice_id, summary):
-    key = invoice_id.strip()
-    if not key:
-        return "Request review"
-    if key in summary:
-        return "Skip duplicate"
-    summary.add(key)
-    return "Add one row"
-
-
-if __name__ == "__main__":
-    summary = {"TEST-2026-002"}
-    for invoice_id, expected in [
-        ("TEST-2026-002", "Skip duplicate"),
-        ("TEST-2026-003", "Add one row"),
-        ("", "Request review"),
-    ]:
-        result = record(invoice_id, summary)
-        assert result == expected
-        print(invoice_id or "(blank)", result, sep=" | ")
-    assert len(summary) == 2
-```
