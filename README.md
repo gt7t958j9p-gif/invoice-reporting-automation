@@ -22,7 +22,7 @@ I tested six PDFs. Four qualified for reporting. The other two required differen
 
 An invoice outside the reporting period can wait for a later report. An uncertain invoice number needs verification before it can be used to detect duplicates.
 
-![UiPath appends eligible invoices and logs cutoff and confidence exceptions](https://github.com/user-attachments/assets/430ae843-4c7f-431d-bfca-0bf1b3de47d5)
+![UiPath appends eligible invoices and logs cutoff and confidence exceptions](invoice-reporting-automation-uipath-workflow.png)
 
 ## Separate duplicate test
 
